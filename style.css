@@ -101,6 +101,63 @@ button, input, select, textarea {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
 }
 
+.proto-toolbar.proto-toolbar-hidden {
+  display: none;
+}
+
+.proto-btn-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #E3D8CC;
+  border: 1px solid #4A4038;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.proto-btn-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+/* Floating Research Bubble Button (Ikon Pensil Khusus Peneliti) */
+.research-bubble-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1050;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(227, 190, 152, 0.35);
+  background: #2B221C;
+  color: #FAF7F2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(24, 18, 14, 0.28);
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.research-bubble-btn:hover {
+  background: var(--leather-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(24, 18, 14, 0.34);
+}
+
+.research-bubble-btn.is-open {
+  background: var(--leather-primary);
+  border-color: #E3BE98;
+  box-shadow: 0 0 0 3px rgba(123, 79, 44, 0.28), 0 8px 22px rgba(24, 18, 14, 0.28);
+}
+
 .proto-toolbar-inner {
   max-width: 1440px;
   margin: 0 auto;
@@ -720,10 +777,16 @@ button, input, select, textarea {
 }
 
 .wf-menu-item.active {
-  background: var(--leather-soft);
-  border-color: var(--border-medium);
+  background: #DAC8B2;
+  border-color: #BFA88B;
   color: var(--leather-dark);
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+.wf-menu-item.active:hover {
+  background: #D3BEA4;
+  color: var(--leather-dark);
 }
 
 .wf-sidebar-footer {
@@ -805,6 +868,19 @@ button, input, select, textarea {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.wf-user-avatar:hover {
+  background: #DFD1BE;
+  border-color: var(--leather-tan);
+}
+
+.wf-user-avatar.active {
+  background: var(--leather-dark);
+  border-color: var(--leather-dark);
+  color: #FAF7F2;
+  box-shadow: 0 0 0 3px rgba(123, 79, 44, 0.22);
 }
 
 /* Mobile Bottom Nav */
@@ -2827,6 +2903,180 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
+   13B. OWNER PROFILE PAGE (Halaman Profil Dapat Diedit)
+   ========================================================================== */
+.profile-layout-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+#wireframe-workspace.workspace-mobile .profile-layout-grid {
+  grid-template-columns: 1fr;
+}
+
+.profile-summary-card {
+  background: var(--surface-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.profile-avatar-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: var(--leather-dark);
+  color: #FAF7F2;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.04em;
+}
+
+.profile-display-name {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--charcoal);
+}
+
+.profile-member-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--leather-soft);
+  color: var(--leather-dark);
+  border: 1px solid var(--border-medium);
+  margin-bottom: 10px;
+}
+
+.profile-display-meta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.profile-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.profile-stat-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+}
+
+.profile-stat-box strong {
+  display: block;
+  font-size: 18px;
+  color: var(--leather-dark);
+  line-height: 1.2;
+}
+
+.profile-stat-box span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.profile-form-card {
+  margin-top: 0;
+}
+
+.profile-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.profile-saved-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--status-active-text);
+  background: var(--status-active-bg);
+  border: 1px solid var(--status-active-border);
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.profile-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+#wireframe-workspace.workspace-mobile .profile-fields-grid {
+  grid-template-columns: 1fr;
+}
+
+.profile-pref-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.profile-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.profile-toggle-row:last-child {
+  margin-bottom: 0;
+}
+
+.profile-toggle-row input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--leather-primary);
+  cursor: pointer;
+}
+
+.profile-toggle-row span strong {
+  display: block;
+  font-size: 13px;
+  color: var(--charcoal);
+}
+
+.profile-toggle-row span small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
    14. TRUE RESPONSIVE BREAKPOINTS (Tablet & Mobile Browser Windows)
    ========================================================================== */
 @media (max-width: 1024px) {
@@ -2845,6 +3095,9 @@ button, input, select, textarea {
   .wf-guide-featured-card {
     grid-template-columns: 180px 1fr;
   }
+  .profile-layout-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
@@ -2860,7 +3113,9 @@ button, input, select, textarea {
   #wireframe-workspace.workspace-desktop .wf-products-grid,
   #wireframe-workspace.workspace-desktop .wf-detail-grid,
   #wireframe-workspace.workspace-desktop .wf-guide-featured-card,
-  #wireframe-workspace.workspace-desktop .wf-kpi-grid {
+  #wireframe-workspace.workspace-desktop .wf-kpi-grid,
+  #wireframe-workspace.workspace-desktop .profile-layout-grid,
+  #wireframe-workspace.workspace-desktop .profile-fields-grid {
     grid-template-columns: 1fr;
   }
   #wireframe-workspace.workspace-desktop .wf-activity-card,

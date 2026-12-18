@@ -7,19 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="style.css?v=4.1">
 </head>
 <body>
 
   <!-- ========================================================================
-       PROTOTYPE CONTROL BAR (POV Switcher: Frontstage, Admin, Artisan)
+       PROTOTYPE CONTROL BAR (Tersembunyi secara default, dibuka via bubble pensil)
        ======================================================================== -->
-  <aside class="proto-toolbar" aria-label="Bilah Kontrol Prototipe">
+  <aside id="proto-toolbar" class="proto-toolbar proto-toolbar-hidden" aria-label="Bilah Kontrol Penelitian" aria-hidden="true">
     <div class="proto-toolbar-inner">
 
       <div class="proto-brand">
         <span class="proto-logo-badge">MENDARA</span>
-        <span class="proto-version-tag">High-Fi Prototype</span>
       </div>
 
       <!-- 3 POV Switcher: Pemilik Tas, Admin, Artisan -->
@@ -35,7 +34,7 @@
         </button>
       </div>
 
-      <!-- Pemilih Layar Spesifik (1 s/d 12) -->
+      <!-- Pemilih Layar Spesifik -->
       <div class="proto-screen-select-wrap">
         <label for="proto-screen-select" class="proto-label">Layar:</label>
         <select id="proto-screen-select" class="proto-select">
@@ -48,6 +47,7 @@
             <option value="screen-6">6. Repair Request</option>
             <option value="screen-7">7. Repair Tracking</option>
             <option value="screen-8">8. Repair History</option>
+            <option value="screen-profile">9. Profile Pemilik</option>
           </optgroup>
           <optgroup label="Backstage — Admin (Desktop Saja)" id="optgroup-backstage-admin">
             <option value="screen-9">9. Admin Dashboard</option>
@@ -84,10 +84,19 @@
         <button type="button" id="btn-toggle-log" class="proto-btn-action" title="Buka panel pencatatan data riset &amp; unduh CSV">
           <span class="icon">📊</span> Log Riset &amp; CSV
         </button>
+        <button type="button" id="btn-close-toolbar" class="proto-btn-close" title="Sembunyikan bar penelitian" aria-label="Sembunyikan bar penelitian">&times;</button>
       </div>
 
     </div>
   </aside>
+
+  <!-- Tombol Bubble Khusus Peneliti (Ikon Pensil) -->
+  <button type="button" id="btn-research-bubble" class="research-bubble-btn" title="Buka Panel Kontrol Penelitian" aria-label="Buka Panel Kontrol Penelitian" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+  </button>
 
   <!-- ========================================================================
        AREA UTAMA PROTOTIPE (DESKTOP & MOBILE VIEWPORT)
@@ -110,10 +119,7 @@
             <a href="#screen-6" class="wf-link" data-goto="screen-6">Repair</a>
           </nav>
           <div class="wf-nav-right">
-            <button type="button" class="wf-icon-btn btn-quick-search" title="Cari produk atau panduan" aria-label="Search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            </button>
-            <button type="button" class="wf-icon-btn" title="Buka Dashboard Pemilik" data-goto="screen-2" aria-label="Profile">
+            <button type="button" class="wf-icon-btn" title="Buka Dashboard Pemilik" data-goto="screen-2" aria-label="Dashboard Pemilik">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </button>
             <button type="button" class="wf-icon-btn mobile-only wf-hamburger" title="Menu" aria-label="Menu" data-goto="screen-2">
@@ -246,14 +252,6 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg>
                 <span>Care Guide</span>
               </a>
-              <button type="button" class="wf-menu-item btn-owner-profile">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span>Profile</span>
-              </button>
-              <button type="button" class="wf-menu-item btn-owner-settings">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span>Settings</span>
-              </button>
             </nav>
             <div class="wf-sidebar-footer">
               <a href="#logout" class="wf-menu-item wf-logout-link" data-goto="screen-1">
@@ -285,7 +283,7 @@
             <!-- Greeting Banner (Nama Umum: Rania Putri) -->
             <div class="wf-welcome-banner">
               <div class="wf-welcome-text">
-                <h2 class="wf-welcome-title">Hello, Rania!</h2>
+                <h2 class="wf-welcome-title" id="dash-welcome-title">Hello, Rania!</h2>
                 <p class="wf-welcome-sub">Take care of your leather collection, one mindful step at a time.</p>
               </div>
               <div class="wf-welcome-art">
@@ -365,7 +363,6 @@
               <a href="#screen-6" class="wf-menu-item" data-goto="screen-6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair Requests</span></a>
               <a href="#screen-8" class="wf-menu-item" data-goto="screen-8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></a>
               <a href="#screen-5" class="wf-menu-item" data-goto="screen-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg><span>Care Guide</span></a>
-              <button type="button" class="wf-menu-item btn-owner-profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
             </nav>
             <div class="wf-sidebar-footer">
               <a href="#logout" class="wf-menu-item wf-logout-link" data-goto="screen-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Log Out</span></a>
@@ -425,8 +422,7 @@
             <a href="#screen-5" class="wf-link" data-goto="screen-5">Care Guide</a>
           </nav>
           <div class="wf-nav-right">
-            <button type="button" class="wf-icon-btn btn-quick-search" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-            <button type="button" class="wf-user-avatar btn-owner-profile" aria-label="Profile">RP</button>
+            <button type="button" class="wf-user-avatar btn-owner-profile" title="Profil Pemilik" aria-label="Profile">RP</button>
           </div>
         </header>
 
@@ -515,7 +511,7 @@
                   <h3 class="wf-subhead-bold">Digital Passport Authenticity</h3>
                   <p class="wf-text-muted">Digital Token: <strong id="detail-dpp-token">#DPP-MND-8829-ID</strong></p>
                   <p class="wf-text-muted">Verified Tannery: <span id="detail-tannery">Garut Eco Leather Batch #2409 (Vegetable Tanned)</span></p>
-                  <p class="wf-text-muted">Ownership Status: <strong>Verified Owner (Rania Putri)</strong></p>
+                  <p class="wf-text-muted">Ownership Status: <strong id="detail-owner-status">Verified Owner (Rania Putri)</strong></p>
                 </div>
 
                 <div id="tab-pane-care" class="wf-tab-pane">
@@ -583,8 +579,7 @@
             <header class="wf-content-header">
               <div class="mobile-only wf-mobile-brand"><span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span></div>
               <div class="wf-header-tools">
-                <button type="button" class="wf-icon-btn btn-quick-search" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-                <button type="button" class="wf-user-avatar btn-owner-profile">RP</button>
+                <button type="button" class="wf-user-avatar btn-owner-profile" title="Profil Pemilik">RP</button>
               </div>
             </header>
 
@@ -684,8 +679,7 @@
             <header class="wf-content-header">
               <div class="mobile-only wf-mobile-brand"><span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span></div>
               <div class="wf-header-tools">
-                <button type="button" class="wf-icon-btn btn-quick-search" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-                <button type="button" class="wf-user-avatar btn-owner-profile">RP</button>
+                <button type="button" class="wf-user-avatar btn-owner-profile" title="Profil Pemilik">RP</button>
               </div>
             </header>
 
@@ -839,6 +833,7 @@
               <a href="#screen-3" class="wf-menu-item" data-goto="screen-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>My Products</span></a>
               <a href="#screen-6" class="wf-menu-item active" data-goto="screen-6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair Requests</span></a>
               <a href="#screen-8" class="wf-menu-item" data-goto="screen-8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></a>
+              <a href="#screen-5" class="wf-menu-item" data-goto="screen-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg><span>Care Guide</span></a>
             </nav>
             <div class="wf-sidebar-footer">
               <a href="#logout" class="wf-menu-item wf-logout-link" data-goto="screen-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Log Out</span></a>
@@ -849,8 +844,7 @@
             <header class="wf-content-header">
               <div class="mobile-only wf-mobile-brand"><span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span></div>
               <div class="wf-header-tools">
-                <button type="button" class="wf-icon-btn btn-quick-search" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-                <button type="button" class="wf-user-avatar btn-owner-profile">RP</button>
+                <button type="button" class="wf-user-avatar btn-owner-profile" title="Profil Pemilik">RP</button>
               </div>
             </header>
 
@@ -924,6 +918,7 @@
               <a href="#screen-3" class="wf-menu-item" data-goto="screen-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>My Products</span></a>
               <a href="#screen-6" class="wf-menu-item" data-goto="screen-6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair Requests</span></a>
               <a href="#screen-8" class="wf-menu-item active" data-goto="screen-8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></a>
+              <a href="#screen-5" class="wf-menu-item" data-goto="screen-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg><span>Care Guide</span></a>
             </nav>
             <div class="wf-sidebar-footer">
               <a href="#logout" class="wf-menu-item wf-logout-link" data-goto="screen-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Log Out</span></a>
@@ -934,8 +929,7 @@
             <header class="wf-content-header">
               <div class="mobile-only wf-mobile-brand"><span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span></div>
               <div class="wf-header-tools">
-                <button type="button" class="wf-icon-btn btn-quick-search" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-                <button type="button" class="wf-user-avatar btn-owner-profile">RP</button>
+                <button type="button" class="wf-user-avatar btn-owner-profile" title="Profil Pemilik">RP</button>
               </div>
             </header>
 
@@ -956,6 +950,136 @@
           <button type="button" class="wf-bottom-nav-item" data-goto="screen-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Products</span></button>
           <button type="button" class="wf-bottom-nav-item" data-goto="screen-6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair</span></button>
           <button type="button" class="wf-bottom-nav-item active" data-goto="screen-8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></button>
+        </nav>
+
+      </section>
+
+
+      <!-- ====================================================================
+           LAYAR PROFILE: OWNER PROFILE (Frontstage — Pemilik Tas)
+           ==================================================================== -->
+      <section id="screen-profile" class="wireframe-screen" data-screen-name="Profile Pemilik">
+        <div class="wf-dashboard-layout">
+
+          <aside class="wf-sidebar desktop-only">
+            <div class="wf-sidebar-brand">
+              <span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span>
+              <span class="sidebar-role-caption">Owner Portal</span>
+            </div>
+            <nav class="wf-sidebar-menu">
+              <a href="#screen-2" class="wf-menu-item" data-goto="screen-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a>
+              <a href="#screen-3" class="wf-menu-item" data-goto="screen-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>My Products</span></a>
+              <a href="#screen-6" class="wf-menu-item" data-goto="screen-6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair Requests</span></a>
+              <a href="#screen-8" class="wf-menu-item" data-goto="screen-8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></a>
+              <a href="#screen-5" class="wf-menu-item" data-goto="screen-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg><span>Care Guide</span></a>
+            </nav>
+            <div class="wf-sidebar-footer">
+              <a href="#logout" class="wf-menu-item wf-logout-link" data-goto="screen-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Log Out</span></a>
+            </div>
+          </aside>
+
+          <div class="wf-main-content">
+            <header class="wf-content-header">
+              <div class="mobile-only wf-mobile-brand"><span class="wf-brand-logo"><span class="brand-mark-dot"></span>MENDARA</span></div>
+              <div class="wf-header-tools">
+                <button type="button" class="wf-icon-btn btn-quick-notif" aria-label="Notifications" title="Notifikasi perawatan">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span class="notif-dot"></span>
+                </button>
+                <button type="button" class="wf-user-avatar btn-owner-profile active" title="Profil Pemilik" aria-current="page">RP</button>
+              </div>
+            </header>
+
+            <div class="wf-page-title-wrap">
+              <h2 class="wf-page-title">My Profile</h2>
+              <p class="wf-page-subtitle">Kelola informasi akun pemilik tas, alamat penjemputan perbaikan, dan preferensi pengingat perawatan.</p>
+            </div>
+
+            <div class="profile-layout-grid">
+              <!-- Kartu Ringkasan Akun -->
+              <div class="profile-summary-card">
+                <div class="profile-avatar-lg" id="profile-avatar-display">RP</div>
+                <div class="profile-summary-info">
+                  <h3 class="profile-display-name" id="profile-display-name">Rania Putri</h3>
+                  <span class="profile-member-pill">MENDARA Care Member</span>
+                  <p class="profile-display-meta" id="profile-display-meta">rania.putri@example.com &bull; Surabaya, Indonesia</p>
+                </div>
+                <div class="profile-stats-row">
+                  <div class="profile-stat-box">
+                    <strong id="profile-stat-bags">3</strong>
+                    <span>Tas Terdaftar</span>
+                  </div>
+                  <div class="profile-stat-box">
+                    <strong id="profile-stat-repairs">4</strong>
+                    <span>Riwayat Perawatan</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Edit Profil -->
+              <form id="owner-profile-form" class="wf-form-card profile-form-card">
+                <div class="profile-form-head">
+                  <h3 class="wf-block-title" style="margin:0;">Informasi Pribadi</h3>
+                  <span class="profile-saved-badge" id="profile-saved-status">Tersimpan di peramban</span>
+                </div>
+
+                <div class="profile-fields-grid">
+                  <div class="hf-form-field">
+                    <label for="prof-full-name">Nama Lengkap</label>
+                    <input type="text" id="prof-full-name" class="hf-input-field" value="Rania Putri" required>
+                  </div>
+                  <div class="hf-form-field">
+                    <label for="prof-email">Alamat Email</label>
+                    <input type="email" id="prof-email" class="hf-input-field" value="rania.putri@example.com" required>
+                  </div>
+                  <div class="hf-form-field">
+                    <label for="prof-phone">Nomor Telepon / WhatsApp</label>
+                    <input type="tel" id="prof-phone" class="hf-input-field" value="+62 812-3456-7890">
+                  </div>
+                  <div class="hf-form-field">
+                    <label for="prof-city">Kota / Domisili</label>
+                    <input type="text" id="prof-city" class="hf-input-field" value="Surabaya, Indonesia">
+                  </div>
+                </div>
+
+                <div class="hf-form-field">
+                  <label for="prof-address">Alamat Penjemputan &amp; Pengiriman Kurir Perbaikan</label>
+                  <textarea id="prof-address" class="hf-textarea" rows="2">Jl. Dharmahusada Indah No. 18, Mulyorejo, Surabaya 60115</textarea>
+                </div>
+
+                <div class="profile-pref-box">
+                  <h4 class="wf-subhead-bold" style="margin:0 0 10px;">Preferensi Pengingat &amp; Notifikasi</h4>
+                  <label class="profile-toggle-row">
+                    <input type="checkbox" id="prof-notif-care" checked>
+                    <span>
+                      <strong>Pengingat Perawatan Berkala (Setiap 3 Bulan)</strong>
+                      <small>Terima pengingat conditioning beeswax sesuai jenis kulit tas Anda.</small>
+                    </span>
+                  </label>
+                  <label class="profile-toggle-row">
+                    <input type="checkbox" id="prof-notif-repair" checked>
+                    <span>
+                      <strong>Pembaruan Progres Perbaikan Real-Time</strong>
+                      <small>Dapatkan notifikasi saat pengrajin memperbarui status pengerjaan tas.</small>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="profile-form-actions">
+                  <button type="button" class="wf-btn wf-btn-outline" id="btn-reset-profile">Kembalikan Default</button>
+                  <button type="submit" class="wf-btn wf-btn-primary" id="btn-save-profile">Simpan Perubahan</button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <nav class="wf-mobile-bottom-nav mobile-only">
+          <button type="button" class="wf-bottom-nav-item" data-goto="screen-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></button>
+          <button type="button" class="wf-bottom-nav-item" data-goto="screen-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Products</span></button>
+          <button type="button" class="wf-bottom-nav-item" data-goto="screen-6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Repair</span></button>
+          <button type="button" class="wf-bottom-nav-item" data-goto="screen-8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>History</span></button>
         </nav>
 
       </section>
@@ -1373,6 +1497,6 @@
     </div>
   </section>
 
-  <script src="script.js?v=4.0"></script>
+  <script src="script.js?v=4.1"></script>
 </body>
 </html>

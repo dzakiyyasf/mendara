@@ -6,7 +6,11 @@
 // ==========================================================================
 
 const KUNCI_SIMPAN = 'vibe-coding-log-mendara';
+const KUNCI_PROFIL = 'mendara-owner-profile';
 
+const protoToolbar = document.getElementById('proto-toolbar');
+const btnResearchBubble = document.getElementById('btn-research-bubble');
+const btnCloseToolbar = document.getElementById('btn-close-toolbar');
 const workspace = document.getElementById('wireframe-workspace');
 const deviceViewport = document.getElementById('device-viewport');
 const screenSelect = document.getElementById('proto-screen-select');
@@ -35,6 +39,53 @@ let log = muatLog();
 let currentScreenId = 'screen-1';
 let currentDevice = 'desktop';
 let isLiveEditActive = false;
+
+const PROFIL_DEFAULT = {
+  namaLengkap: 'Rania Putri',
+  email: 'rania.putri@example.com',
+  telepon: '+62 812-3456-7890',
+  kota: 'Surabaya, Indonesia',
+  alamat: 'Jl. Dharmahusada Indah No. 18, Mulyorejo, Surabaya 60115',
+  notifCare: true,
+  notifRepair: true
+};
+
+function buatInisial(nama) {
+  const kata = String(nama || '').trim().split(/\s+/).filter(Boolean);
+  if (kata.length === 0) return 'RP';
+  if (kata.length === 1) return kata[0].slice(0, 2).toUpperCase();
+  return (kata[0][0] + kata[kata.length - 1][0]).toUpperCase();
+}
+
+function buatNamaSingkat(nama) {
+  const kata = String(nama || '').trim().split(/\s+/).filter(Boolean);
+  if (kata.length === 0) return 'Rania P.';
+  if (kata.length === 1) return kata[0];
+  return `${kata[0]} ${kata[kata.length - 1][0].toUpperCase()}.`;
+}
+
+function muatProfil() {
+  try {
+    const tersimpan = JSON.parse(localStorage.getItem(KUNCI_PROFIL));
+    if (tersimpan && typeof tersimpan === 'object') {
+      return { ...PROFIL_DEFAULT, ...tersimpan };
+    }
+  } catch (e) {
+    // Abaikan jika penyimpanan lokal dibatasi
+  }
+  return { ...PROFIL_DEFAULT };
+}
+
+function simpanProfilKeBrowser() {
+  try {
+    localStorage.setItem(KUNCI_PROFIL, JSON.stringify(profilPemilik));
+  } catch (e) {
+    // Abaikan jika penyimpanan lokal dibatasi
+  }
+}
+
+let profilPemilik = muatProfil();
+let ownerShortName = buatNamaSingkat(profilPemilik.namaLengkap);
 
 // ==========================================================================
 // 1. DATA BERSAMA (SINGLE SOURCE OF TRUTH LINTAS 3 POV)
@@ -473,10 +524,75 @@ function sinkronkanSemuaTampilan() {
   renderProductDetail(selectedDetailProductId);
   renderRepairTracking();
   renderRepairHistory();
+  renderProfilPemilik();
   renderAdminDashboardKPI();
   renderAdminProductsTable();
   renderAdminRepairsTable();
   renderArtisanTasks();
+}
+
+function terapkanNamaPemilikKeData(namaLamaSingkat, namaBaruSingkat) {
+  produkKatalog.forEach((p) => {
+    if (p.pemilik === namaLamaSingkat) {
+      p.pemilik = namaBaruSingkat;
+    }
+  });
+  daftarReparasi.forEach((r) => {
+    if (r.pelanggan === namaLamaSingkat) {
+      r.pelanggan = namaBaruSingkat;
+    }
+  });
+}
+
+function renderProfilPemilik() {
+  const inisial = buatInisial(profilPemilik.namaLengkap);
+  const namaDepan = (profilPemilik.namaLengkap.trim().split(/\s+/)[0]) || 'Rania';
+
+  // Sinkronkan semua avatar pojok kanan atas
+  document.querySelectorAll('.btn-owner-profile').forEach((el) => {
+    el.textContent = inisial;
+    el.setAttribute('title', `Profil ${profilPemilik.namaLengkap}`);
+  });
+
+  // Sinkronkan sapaan Dashboard & kepemilikan di Product Detail
+  const welcomeEl = document.getElementById('dash-welcome-title');
+  if (welcomeEl) welcomeEl.textContent = `Hello, ${namaDepan}!`;
+
+  const detailOwnerEl = document.getElementById('detail-owner-status');
+  if (detailOwnerEl) detailOwnerEl.textContent = `Verified Owner (${profilPemilik.namaLengkap})`;
+
+  // Sinkronkan kartu ringkasan & statistik pada halaman Profile
+  const avatarLg = document.getElementById('profile-avatar-display');
+  const displayName = document.getElementById('profile-display-name');
+  const displayMeta = document.getElementById('profile-display-meta');
+  const statBags = document.getElementById('profile-stat-bags');
+  const statRepairs = document.getElementById('profile-stat-repairs');
+
+  if (avatarLg) avatarLg.textContent = inisial;
+  if (displayName) displayName.textContent = profilPemilik.namaLengkap;
+  if (displayMeta) displayMeta.textContent = `${profilPemilik.email} • ${profilPemilik.kota}`;
+
+  const ownerBagsCount = produkKatalog.filter((p) => p.pemilik === ownerShortName).length;
+  const ownerRepairsCount = daftarReparasi.filter((r) => r.pelanggan === ownerShortName).length;
+  if (statBags) statBags.textContent = String(ownerBagsCount);
+  if (statRepairs) statRepairs.textContent = String(ownerRepairsCount);
+
+  // Sinkronkan isi form profil jika form tidak sedang aktif diketik
+  const inputNama = document.getElementById('prof-full-name');
+  const inputEmail = document.getElementById('prof-email');
+  const inputPhone = document.getElementById('prof-phone');
+  const inputCity = document.getElementById('prof-city');
+  const inputAddress = document.getElementById('prof-address');
+  const inputNotifCare = document.getElementById('prof-notif-care');
+  const inputNotifRepair = document.getElementById('prof-notif-repair');
+
+  if (inputNama && document.activeElement !== inputNama) inputNama.value = profilPemilik.namaLengkap;
+  if (inputEmail && document.activeElement !== inputEmail) inputEmail.value = profilPemilik.email;
+  if (inputPhone && document.activeElement !== inputPhone) inputPhone.value = profilPemilik.telepon;
+  if (inputCity && document.activeElement !== inputCity) inputCity.value = profilPemilik.kota;
+  if (inputAddress && document.activeElement !== inputAddress) inputAddress.value = profilPemilik.alamat;
+  if (inputNotifCare) inputNotifCare.checked = Boolean(profilPemilik.notifCare);
+  if (inputNotifRepair) inputNotifRepair.checked = Boolean(profilPemilik.notifRepair);
 }
 
 // ==========================================================================
@@ -486,7 +602,7 @@ function renderCustomerDashboardProducts() {
   const container = document.getElementById('dashboard-products-grid');
   if (!container) return;
 
-  const ownerBags = produkKatalog.filter((p) => p.pemilik === 'Rania P.');
+  const ownerBags = produkKatalog.filter((p) => p.pemilik === ownerShortName);
   const displayBags = (ownerBags.length >= 3 ? ownerBags : produkKatalog).slice(0, 3);
 
   container.innerHTML = displayBags.map((p, idx) => `
@@ -508,7 +624,7 @@ function renderCustomerDashboardProducts() {
 }
 
 function renderCustomerDashboardRecentActivity() {
-  const latest = daftarReparasi.find((r) => r.pelanggan === 'Rania P.') || daftarReparasi[0];
+  const latest = daftarReparasi.find((r) => r.pelanggan === ownerShortName) || daftarReparasi[0];
   if (!latest) return;
 
   const titleEl = document.getElementById('dash-recent-title');
@@ -1013,7 +1129,7 @@ function klaimProdukHangtag(itemBaru, metode) {
 
   produkKatalog.unshift({
     ...itemBaru,
-    pemilik: 'Rania P.',
+    pemilik: ownerShortName,
     status: 'Active'
   });
 
@@ -1326,7 +1442,7 @@ document.getElementById('btn-submit-repair')?.addEventListener('click', (e) => {
       id: newId,
       sku: p.id,
       produk: p.nama,
-      pelanggan: 'Rania P.',
+      pelanggan: ownerShortName,
       layanan: serviceVal,
       catatan: noteVal,
       status: 'Pending',
@@ -1336,7 +1452,7 @@ document.getElementById('btn-submit-repair')?.addEventListener('click', (e) => {
       riwayatProgres: [
         {
           waktu: formatSekarang(),
-          aktor: 'Pemilik Produk (Rania P.)',
+          aktor: `Pemilik Produk (${ownerShortName})`,
           status: 'Pending',
           catatan: `Pengajuan ${serviceVal} dikirim (${noteVal}).`
         }
@@ -1420,13 +1536,9 @@ document.querySelector('.dash-quick-search')?.addEventListener('keydown', (e) =>
   }
 });
 
-document.querySelectorAll('.btn-quick-search').forEach((btn) => {
-  btn.addEventListener('click', () => bukaLayar('screen-3'));
-});
-
 document.querySelectorAll('.btn-quick-notif').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const aktif = daftarReparasi.filter((r) => r.pelanggan === 'Rania P.').slice(0, 2);
+    const aktif = daftarReparasi.filter((r) => r.pelanggan === ownerShortName).slice(0, 2);
     openModal({
       title: 'Notifikasi Layanan',
       bodyHtml: aktif.map((r) => `
@@ -1440,27 +1552,100 @@ document.querySelectorAll('.btn-quick-notif').forEach((btn) => {
   });
 });
 
+// Klik avatar profil pojok kanan atas -> buka halaman Profile yang dapat diedit
 document.querySelectorAll('.btn-owner-profile').forEach((btn) => {
   btn.addEventListener('click', () => {
-    openModal({
-      title: 'Profil Pemilik Produk',
-      bodyHtml: `
-        <div class="dpp-cert-card">
-          <dl class="wf-spec-list">
-            <div class="wf-spec-item"><dt>Nama</dt><dd>Rania Putri</dd></div>
-            <div class="wf-spec-item"><dt>Keanggotaan</dt><dd>MENDARA Care Member</dd></div>
-            <div class="wf-spec-item"><dt>Tas Terdaftar</dt><dd>${produkKatalog.length} Produk Kulit</dd></div>
-            <div class="wf-spec-item"><dt>Domisili</dt><dd>Surabaya, Indonesia</dd></div>
-          </dl>
-        </div>
-      `,
-      footerHtml: `<button type="button" class="wf-btn wf-btn-primary" onclick="document.getElementById('hf-modal-close').click()">Tutup</button>`
-    });
+    renderProfilPemilik();
+    bukaLayar('screen-profile');
   });
 });
 
-document.querySelector('.btn-owner-settings')?.addEventListener('click', () => {
-  showToast('Pengaturan notifikasi perawatan aktif.');
+// Simpan perubahan halaman Profile
+document.getElementById('owner-profile-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const namaBaru = document.getElementById('prof-full-name')?.value.trim();
+  const emailBaru = document.getElementById('prof-email')?.value.trim();
+  const teleponBaru = document.getElementById('prof-phone')?.value.trim() || '';
+  const kotaBaru = document.getElementById('prof-city')?.value.trim() || '';
+  const alamatBaru = document.getElementById('prof-address')?.value.trim() || '';
+  const notifCare = Boolean(document.getElementById('prof-notif-care')?.checked);
+  const notifRepair = Boolean(document.getElementById('prof-notif-repair')?.checked);
+
+  if (!namaBaru || !emailBaru) {
+    showToast('Nama lengkap dan email wajib diisi.');
+    return;
+  }
+
+  const namaSingkatLama = ownerShortName;
+  const namaSingkatBaru = buatNamaSingkat(namaBaru);
+
+  profilPemilik = {
+    namaLengkap: namaBaru,
+    email: emailBaru,
+    telepon: teleponBaru,
+    kota: kotaBaru,
+    alamat: alamatBaru,
+    notifCare,
+    notifRepair
+  };
+  ownerShortName = namaSingkatBaru;
+
+  terapkanNamaPemilikKeData(namaSingkatLama, namaSingkatBaru);
+  simpanProfilKeBrowser();
+  sinkronkanSemuaTampilan();
+
+  const statusBadge = document.getElementById('profile-saved-status');
+  if (statusBadge) statusBadge.textContent = 'Perubahan tersimpan';
+
+  catat('simpan_profil', `Pembaruan profil: ${namaBaru} (${kotaBaru})`);
+  showToast('Profil berhasil diperbarui.');
+});
+
+// Reset profil ke data contoh awal
+document.getElementById('btn-reset-profile')?.addEventListener('click', () => {
+  const namaSingkatLama = ownerShortName;
+  profilPemilik = { ...PROFIL_DEFAULT };
+  ownerShortName = buatNamaSingkat(profilPemilik.namaLengkap);
+  terapkanNamaPemilikKeData(namaSingkatLama, ownerShortName);
+  simpanProfilKeBrowser();
+  sinkronkanSemuaTampilan();
+
+  const statusBadge = document.getElementById('profile-saved-status');
+  if (statusBadge) statusBadge.textContent = 'Dikembalikan ke default';
+
+  catat('reset_profil', 'Mengembalikan data profil ke default');
+  showToast('Profil dikembalikan ke data awal.');
+});
+
+// ==========================================================================
+// 9B. TOGGLE BAR KONTROL PENELITIAN (BUBBLE IKON PENSIL)
+// ==========================================================================
+function setPanelRisetTerbuka(terbuka) {
+  if (!protoToolbar || !btnResearchBubble) return;
+  if (terbuka) {
+    protoToolbar.classList.remove('proto-toolbar-hidden');
+    protoToolbar.setAttribute('aria-hidden', 'false');
+    btnResearchBubble.classList.add('is-open');
+    btnResearchBubble.setAttribute('aria-expanded', 'true');
+    btnResearchBubble.setAttribute('title', 'Sembunyikan Panel Kontrol Penelitian');
+    catat('toggle_panel_penelitian', 'Membuka bar kontrol penelitian');
+  } else {
+    protoToolbar.classList.add('proto-toolbar-hidden');
+    protoToolbar.setAttribute('aria-hidden', 'true');
+    btnResearchBubble.classList.remove('is-open');
+    btnResearchBubble.setAttribute('aria-expanded', 'false');
+    btnResearchBubble.setAttribute('title', 'Buka Panel Kontrol Penelitian');
+    catat('toggle_panel_penelitian', 'Menyembunyikan bar kontrol penelitian');
+  }
+}
+
+btnResearchBubble?.addEventListener('click', () => {
+  const sedangTersembunyi = protoToolbar?.classList.contains('proto-toolbar-hidden');
+  setPanelRisetTerbuka(Boolean(sedangTersembunyi));
+});
+
+btnCloseToolbar?.addEventListener('click', () => {
+  setPanelRisetTerbuka(false);
 });
 
 // ==========================================================================
@@ -1778,7 +1963,10 @@ btnToggleEditable?.addEventListener('click', () => {
 // 12. INISIALISASI AWAL
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
+  if (ownerShortName !== 'Rania P.') {
+    terapkanNamaPemilikKeData('Rania P.', ownerShortName);
+  }
   sinkronkanSemuaTampilan();
   bukaLayar('screen-1');
-  catat('mulai_sesi', 'Inisialisasi prototipe high-fidelity terintegrasi MENDARA');
+  catat('mulai_sesi', 'Inisialisasi prototipe terintegrasi MENDARA');
 });
