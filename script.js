@@ -1041,6 +1041,7 @@ function bukaLayar(screenId) {
   if (screenSelect) screenSelect.value = screenId;
   if (workspace) workspace.scrollTop = 0;
   if (deviceViewport) deviceViewport.scrollTop = 0;
+  window.scrollTo(0, 0);
 
   const screenName = targetScreen.dataset.screenName || screenId;
   catat('pindah_layar', `Membuka ${screenName}`);
@@ -1065,6 +1066,13 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  const brandLogo = e.target.closest('.wf-brand-logo');
+  if (brandLogo && !isLiveEditActive) {
+    e.preventDefault();
+    bukaLayar('screen-1');
+    return;
+  }
+
   const trigger = e.target.closest('[data-goto]');
   if (trigger) {
     const target = trigger.getAttribute('data-goto');
@@ -1073,6 +1081,19 @@ document.addEventListener('click', (e) => {
       bukaLayar(target);
     }
   }
+});
+
+// Aksesibilitas & tooltip untuk semua logo MENDARA agar kembali ke Landing Page
+document.querySelectorAll('.wf-brand-logo').forEach((logo) => {
+  logo.setAttribute('role', 'button');
+  logo.setAttribute('tabindex', '0');
+  logo.setAttribute('title', 'Kembali ke Landing Page MENDARA');
+  logo.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !isLiveEditActive) {
+      e.preventDefault();
+      bukaLayar('screen-1');
+    }
+  });
 });
 
 // ==========================================================================
